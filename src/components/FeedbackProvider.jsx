@@ -42,7 +42,7 @@ export function FeedbackProvider({ children }) {
     {dialog && <div className="feedback-dialog-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) { dialog.resolve(false); setDialog(null); } }}>
       <section className="feedback-dialog" role="alertdialog" aria-modal="true" aria-labelledby="feedback-dialog-title" aria-describedby="feedback-dialog-message">
         <span className="feedback-dialog-icon" aria-hidden="true">!</span><h2 id="feedback-dialog-title">{dialog.title}</h2><p id="feedback-dialog-message">{dialog.message}</p>
-        <div className="feedback-dialog-actions"><button type="button" className="feedback-cancel" onClick={() => { dialog.resolve(false); setDialog(null); }}>{dialog.cancelLabel}</button><button type="button" className="feedback-confirm" onClick={() => { dialog.resolve(true); setDialog(null); }}>{dialog.confirmLabel}</button></div>
+        <div className="feedback-dialog-actions"><button type="button" className="feedback-cancel" onClick={() => { dialog.resolve(false); setDialog(null); }}>{dialog.cancelLabel}</button><button type="button" className="feedback-confirm" autoFocus onClick={() => { dialog.resolve(true); setDialog(null); }}>{dialog.confirmLabel}</button></div>
       </section>
     </div>}
   </FeedbackContext.Provider>;

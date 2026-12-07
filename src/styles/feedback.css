@@ -1,8 +1,8 @@
-.feedback-toast-region { position: fixed; z-index: 2000; top: 20px; right: 20px; display: grid; gap: 10px; width: min(390px, calc(100vw - 32px)); pointer-events: none; }
-.feedback-toast { display: flex; align-items: center; gap: 12px; padding: 14px 15px; border: 1px solid #e5e7eb; border-radius: 14px; background: #fff; color: #253044; box-shadow: 0 12px 32px #17203324; font: 500 14px/1.45 Inter, system-ui, sans-serif; animation: feedback-enter .18s ease-out; pointer-events: auto; }
-.feedback-toast-icon,.feedback-dialog-icon { display: grid; flex: 0 0 28px; width: 28px; height: 28px; place-items: center; border-radius: 50%; font-weight: 800; }
+.feedback-toast-region { position: fixed; z-index: 2000; top: max(24px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); display: grid; justify-items: center; gap: 8px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
+.feedback-toast { display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 13px; border: 1px solid #e5e7eb; border-radius: 13px; background: #fff; color: #253044; box-shadow: 0 10px 28px #17203324; font: 500 13px/1.4 Inter, system-ui, sans-serif; animation: feedback-enter .18s ease-out; pointer-events: auto; }
+.feedback-toast-icon,.feedback-dialog-icon { display: grid; flex: 0 0 26px; width: 26px; height: 26px; place-items: center; border-radius: 50%; font-weight: 800; }
 .feedback-success .feedback-toast-icon { color: #137a55; background: #dcf7eb; }.feedback-error .feedback-toast-icon { color: #bd3340; background: #ffeaec; }.feedback-info .feedback-toast-icon { color: #3857b8; background: #e9edff; }
-.feedback-dismiss { margin-left: auto; border: 0; background: transparent; color: #758095; font-size: 21px; cursor: pointer; }
+.feedback-dismiss { margin-left: auto; flex: 0 0 auto; border: 0; background: transparent; color: #758095; font-size: 21px; line-height: 1; cursor: pointer; }
 .feedback-dialog-backdrop { position: fixed; inset: 0; z-index: 2100; display: grid; place-items: center; padding: 20px; background: #17203380; }
 .feedback-dialog { width: min(440px, 100%); padding: 28px; border-radius: 20px; background: #fff; color: #253044; box-shadow: 0 24px 80px #10182840; font-family: Inter, system-ui, sans-serif; }
 .feedback-dialog-icon { width: 38px; height: 38px; margin-bottom: 14px; color: #a35c13; background: #fff0d9; }
@@ -10,4 +10,4 @@
 .feedback-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 25px; }.feedback-dialog-actions button { min-height: 42px; padding: 0 17px; border-radius: 10px; font: 600 14px Inter, system-ui, sans-serif; cursor: pointer; }.feedback-cancel { border: 1px solid #d9deea; color: #354052; background: #fff; }.feedback-confirm { border: 1px solid #c7464f; color: #fff; background: #c7464f; }
 .feedback-inline-error { margin: 8px 0 0; color: #b42332; font-size: 13px; }
 @keyframes feedback-enter { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 520px) { .feedback-toast-region { top: 12px; right: 12px; width: calc(100vw - 24px); }.feedback-dialog { padding: 23px; } }
+@media (max-width: 520px) { .feedback-toast-region { top: max(14px, env(safe-area-inset-top)); width: calc(100vw - 24px); }.feedback-toast { padding: 10px 12px; font-size: 12.5px; }.feedback-dialog { padding: 23px; } }
