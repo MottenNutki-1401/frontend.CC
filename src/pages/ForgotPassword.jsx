@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useFeedback } from "../components/FeedbackProvider.jsx";
 
 import {
   Link
@@ -17,10 +18,15 @@ import learn from "../assets/learn.svg";
 function ForgotPassword() {
 
   const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const { notify } = useFeedback();
 
   async function handleReset(e) {
 
     e.preventDefault();
+    if (!email.trim()) { setError("Enter the email address for your account."); return; }
+    setError(""); setLoading(true);
 
     const { error } =
       await supabase.auth.resetPasswordForEmail(
@@ -33,12 +39,14 @@ function ForgotPassword() {
 
     if (error) {
 
-      alert(error.message);
+      setError(error.message);
+      setLoading(false);
 
       return;
     }
 
-    alert("Password reset email sent!");
+    notify("Password reset email sent. Check your inbox.", "success");
+    setLoading(false);
   }
 
   return (
@@ -59,15 +67,19 @@ function ForgotPassword() {
             placeholder="Enter Email"
             value={email}
             onChange={(e) =>
-              setEmail(e.target.value)
+              { setEmail(e.target.value); setError(""); }
             }
+            aria-invalid={Boolean(error)}
+            aria-describedby={error ? "forgot-email-error" : undefined}
           />
+          {error && <p id="forgot-email-error" className="feedback-inline-error" role="alert">{error}</p>}
 
           <button
             className="password-recovery-button"
             type="submit"
+            disabled={loading}
           >
-            SEND RESET LINK
+            {loading ? "SENDING…" : "SEND RESET LINK"}
           </button>
 
           <Link className="password-recovery-link" to="/">

@@ -7,6 +7,7 @@ import {
 
 import { supabase }
 from "../api/supabase";
+import { useFeedback } from "../components/FeedbackProvider.jsx";
 
 import "../styles/login.css";
 import "../styles/passwordRecovery.css";
@@ -46,6 +47,7 @@ function getRecoveryLinkError(params) {
 function ResetPassword() {
 
   const navigate = useNavigate();
+  const { notify } = useFeedback();
 
   const [password, setPassword] =
     useState("");
@@ -204,7 +206,7 @@ function ResetPassword() {
         // A stale marker cannot authorize a password update without an active session.
       }
 
-      alert("Password updated!");
+      notify("Your password has been updated.", "success");
 
       // redirect to login
       navigate("/");
@@ -250,6 +252,9 @@ function ResetPassword() {
                 placeholder="New Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                required
+                minLength={6}
+                aria-invalid={Boolean(submitError)}
               />
 
               {submitError && (

@@ -7,6 +7,7 @@ import { handleDrop, handleDragOver, handleFileChange } from "../components/drag
 import { uploadFiles, getGrades } from "../api/api";
 import ResultsDashboard, { ScoreMeter } from "../components/ResultsDashboard.jsx";
 import "../styles/grading.css";
+import { useFeedback } from "../components/FeedbackProvider.jsx";
 
 function Grading() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -15,6 +16,7 @@ function Grading() {
   const [mode, setMode] = useState("standard");
   const [loading, setLoading] = useState(false);
   const [weights, setWeights] = useState({ grammar: 40, spelling: 30, originality: 30 });
+  const { notify, confirm } = useFeedback();
 
   const presets = {
     standard: { grammar: 40, spelling: 30, originality: 30 },
@@ -38,7 +40,11 @@ function Grading() {
 
   const handleAnalyze = async () => {
     if (files.length === 0) {
-      alert("Please upload files first");
+      notify("Select at least one document to continue.", "error", "grading-files");
+      return;
+    }
+    if (total !== 100) {
+      notify("Grading weights must add up to 100%.", "error", "grading-weights");
       return;
     }
 
@@ -47,20 +53,24 @@ function Grading() {
 
     try {
       setLoading(true);
+      notify("Uploading documents and preparing grades…", "info", "grading-progress");
       const uploadData = await uploadFiles(formData);
       console.log("UPLOAD:", uploadData);
       uploadData.weights = weights;
       const gradingData = await getGrades(uploadData);
       console.log("GRADING:", gradingData);
       setResults(gradingData.results || []);
+      notify("Grading is complete.", "success");
       setLoading(false);
     } catch (error) {
       console.error("Grading error:", error);
+      notify(error.message || "Could not complete grading. Please try again.", "error");
       setLoading(false);
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (!(await confirm({ title: "Clear this workspace?", message: "This removes the selected documents and current grading results.", confirmLabel: "Clear workspace" }))) return;
     setFiles([]);
     setResults([]);
   };
@@ -102,7 +112,7 @@ function Grading() {
                   </div>
                 )}
 
-                <p className={`total ${total !== 100 ? "error" : ""}`}>Total: {total}%</p>
+                <p className={`total ${total !== 100 ? "error" : ""}`} aria-live="polite">Total: {total}%{total !== 100 ? " — weights must total 100%." : ""}</p>
               </section>
 
               <section className="grading-card" aria-labelledby="files-title">

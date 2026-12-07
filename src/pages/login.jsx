@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "../api/supabase";
+import { useFeedback } from "../components/FeedbackProvider.jsx";
 
 import "../styles/login.css";
 import egg from "../assets/egg.svg";
@@ -8,12 +9,19 @@ import learn from "../assets/learn.svg";
 
 function Login() {
   const navigate = useNavigate();
+  const { notify } = useFeedback();
+  const [error, setError] = useState("");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   async function handleLogin(e) {
     e.preventDefault();
+    if (!email.trim() || !password) {
+      setError("Enter both your email address and password.");
+      return;
+    }
+    setError("");
 
     const { data, error } =
       await supabase.auth.signInWithPassword({
@@ -22,7 +30,8 @@ function Login() {
       });
 
     if (error) {
-      alert(error.message);
+      setError(error.message || "Unable to sign in. Check your details and try again.");
+      notify(error.message || "Unable to sign in. Check your details and try again.", "error", "login");
       return;
     } //new update
 
@@ -51,6 +60,7 @@ function Login() {
               placeholder="you@university.edu"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              required
             />
           </div>
 
@@ -65,8 +75,12 @@ function Login() {
               placeholder="Enter your password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={6}
             />
           </div>
+
+          {error && <p className="feedback-inline-error" role="alert">{error}</p>}
 
           <button className="login-btn" type="submit">
             Sign in

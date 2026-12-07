@@ -8,22 +8,27 @@ import "../styles/file.css";
 import Header from "./header.jsx";
 import Sidebar from "./sidebar.jsx";
 import AnalysisUpload from "./AnalysisUpload.jsx";
+import { useFeedback } from "./FeedbackProvider.jsx";
 
 function File() {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const navigate = useNavigate();
+  const { notify, confirm } = useFeedback();
 
-  const handleCancel = () => setFiles([]);
+  const handleCancel = async () => {
+    if (await confirm({ title: "Remove selected documents?", message: "The selected documents will be cleared from this workspace.", confirmLabel: "Remove files" })) setFiles([]);
+  };
 
   const handleUpload = async () => {
     if (files.length === 0) {
-      alert("No files selected");
+      notify("Select at least one document to continue.", "error", "similarity-files");
       return;
     }
 
     setLoading(true);
+    notify("Uploading documents and checking for similarities…", "info", "similarity-progress");
     const formData = new FormData();
     files.forEach((file) => formData.append("files", file));
 
@@ -31,9 +36,11 @@ function File() {
       const uploadData = await uploadFiles(formData);
       const simData = await getSimilarity(uploadData);
       const results = simData.results || simData;
+      notify("Similarity analysis is complete.", "success");
       navigate("/result", { state: { files: results } });
     } catch (error) {
       console.error("Similarity error:", error);
+      notify(error.message || "Could not complete similarity analysis. Please try again.", "error");
     } finally {
       setLoading(false);
     }

@@ -16,6 +16,7 @@ import {
   uploadFiles,
   getGrammar
 } from "../api/api";
+import { useFeedback } from "../components/FeedbackProvider.jsx";
 
 const formatFileSize = (bytes) => {
   if (bytes === 0) return "0 Bytes";
@@ -39,17 +40,19 @@ function Grammar() {
     = useState(false);
 
   const navigate = useNavigate();
+  const { notify, confirm } = useFeedback();
 
   const handleUpload = async () => {
 
     if (files.length === 0) {
 
-      alert("Please select files first!");
+      notify("Select at least one document to continue.", "error", "grammar-files");
 
       return;
     }
 
     setLoading(true);
+    notify("Uploading documents and checking grammar…", "info", "grammar-progress");
 
     const formData = new FormData();
 
@@ -69,6 +72,7 @@ function Grammar() {
       // grammar analysis
       const grammarData =
         await getGrammar(uploadData);
+      notify("Grammar analysis is complete.", "success");
 
       console.log("GRAMMAR:", grammarData);
 
@@ -84,7 +88,7 @@ function Grammar() {
 
       console.error("Grammar error:", error);
 
-      alert("Something went wrong!");
+      notify(error.message || "Could not complete grammar analysis. Please try again.", "error");
 
     } finally {
 
@@ -92,9 +96,8 @@ function Grammar() {
     }
   };
 
-  const handleCancel = () => {
-
-    setFiles([]);
+  const handleCancel = async () => {
+    if (await confirm({ title: "Remove selected documents?", message: "The selected documents will be cleared from this workspace.", confirmLabel: "Remove files" })) setFiles([]);
   };
 
   return (
